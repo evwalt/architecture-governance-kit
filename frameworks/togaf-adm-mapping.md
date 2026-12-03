@@ -25,9 +25,9 @@ flowchart LR
 | B: Business Architecture | Business processes and actors | Process flows: [license status workflow](../architecture/licensing-workflow-api.md#process-flow-application-status), [remediation cycle](../architecture/vuln-triage-lab.md#process-flow-one-remediation-cycle) |
 | C: Information Systems (Data) | Data entities, data security, data dissemination | ERDs for each system, [data classification](../architecture/reference-architecture.md#data-classification), data flow diagrams with trust boundaries |
 | C: Information Systems (Application) | Application portfolio and how applications communicate | C4 container and component diagrams, [component inventory](../architecture/reference-architecture.md#component-inventory) |
-| D: Technology Architecture | Technology standards and platform decisions | [Technology standards catalog](../standards/technology-standards.md), the Bicep target state in [Licensing Workflow API](../architecture/licensing-workflow-api.md) |
-| E: Opportunities and Solutions | Solution options and the choice between them | [ADRs](../adr/README.md) (alternatives considered), [ARB reviews](../governance/reviews/) |
-| F: Migration Planning | Moving from current to target state | Retire entries with replacements (STD-21 Debian 11 to STD-20 Debian 12, measured in vuln-triage-lab's before and after runs); ARB-2026-002 conditions as the path to first deploy |
+| D: Technology Architecture | Technology standards and platform decisions | [Technology standards catalog](../standards/technology-standards.md), the [encryption standard](../standards/encryption-standard.md), the [desktop and mobile computing standard](../standards/desktop-and-mobile-computing.md), the Bicep target state in [Licensing Workflow API](../architecture/licensing-workflow-api.md) |
+| E: Opportunities and Solutions | Solution options and the choice between them | [ADRs](../adr/README.md) (alternatives considered), [ARB reviews](../governance/reviews/), the [service catalog](../architecture/service-catalog.md) |
+| F: Migration Planning | Moving from current to target state | Retire entries with replacements (STD-21 Debian 11 to STD-20 Debian 12, measured in vuln-triage-lab's before and after runs); ARB-2026-002 conditions as the path to first deploy; the [future-state roadmap](../architecture/roadmap.md) sequences them in waves |
 | G: Implementation Governance | Compliance assessments of what is built | [SDLC gates and conformance results](../governance/sdlc-governance.md), ARB conditions verified by the chair |
 | H: Architecture Change Management | Handling change requests against the architecture | [Technology request form](../standards/technology-request-form.md), [change enablement](../governance/itil-change-enablement.md), deviation expiry dates |
 | Requirements Management | Requirements tracked through every phase | Section 2 of the request form (business need and outcome measure), outcome measures in each ARB review |
@@ -41,8 +41,8 @@ The Federal Enterprise Architecture Framework (version 2) organizes an architect
 | Performance (PRM) | Outcome measures: ARB measures in the charter, conformance percentage, vuln-triage-lab's P1 and closure counts |
 | Business (BRM) | Business requirement column of the layer table; process flows |
 | Data (DRM) | ERDs, data classification, data flow diagrams |
-| Application (ARM) | C4 container diagrams, component inventory |
-| Infrastructure (IRM) | Technology standards catalog, Bicep target state |
+| Application (ARM) | C4 container diagrams, component inventory, service catalog |
+| Infrastructure (IRM) | Technology standards catalog, encryption and desktop and mobile standards, Bicep target state |
 | Security (SRM) | Trust boundaries, ARB security checklist, SDLC security gates (G3 to G6) |
 
 ## Zachman Framework placement

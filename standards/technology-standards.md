@@ -1,6 +1,6 @@
 # Technology standards catalog
 
-Every technology the three systems use, with a status, the reason for it, and where it appears. A new technology enters this catalog only through a [technology request](technology-request-form.md) and an ARB review.
+Every technology the four systems use, with a status, the reason for it, and where it appears. A new technology enters this catalog only through a [technology request](technology-request-form.md) and an ARB review.
 
 ## Statuses
 
@@ -37,10 +37,12 @@ The Evidence column names a file in each system's repo (`repo:path`). `scripts/c
 | STD-21 | Debian 11 (bullseye) base images | Platform | Retire | Both bullseye images carried the CISA KEV glibc flaw (CVE-2023-4911) in the lab's before scan | vuln-triage-lab | vuln-triage-lab:targets/inventory.toml |
 | STD-22 | Mutable container image tags in CI (for example `:latest`) | CI/CD supply chain | Contain | A scanner image can change between runs; pin a digest when results must be reproducible | mcp-guardrail-gateway | mcp-guardrail-gateway:.github/workflows/security-ci.yml |
 | STD-23 | Dependency version ranges without a lockfile | Dependency management | Contain | Builds are not reproducible and a vulnerable release can arrive silently; pin or lock for deployed systems | vuln-triage-lab, mcp-guardrail-gateway | vuln-triage-lab:requirements.txt, mcp-guardrail-gateway:pyproject.toml |
+| STD-24 | Encryption: AES-128 or stronger at rest, TLS 1.2 or later in transit, customer-managed keys with rotation for Confidential and Restricted data ([full standard](encryption-standard.md)) | Security | Approved | One minimum for every store and endpoint, checkable from infrastructure code | aws-platform-baseline, licensing-workflow-api | aws-platform-baseline:logging.tf, aws-platform-baseline:resilience.tf, licensing-workflow-api:infra/main.bicep |
+| STD-25 | Provider-managed default encryption keys (for example the AWS-managed EBS key) | Security | Contain | Acceptable for Internal data only; Confidential and Restricted data need a customer-managed key (ENC-4) | aws-platform-baseline | aws-platform-baseline:compute.tf |
 
 ## Known deviations
 
-Found by applying the catalog and the [SDLC gates](../governance/sdlc-governance.md) to the real repos with `scripts/conformance.py` (run 2026-11-29). Each has an owner decision instead of a silent pass. Together they are the 6 required-gate violations in the conformance table.
+Found by applying the catalog and the [SDLC gates](../governance/sdlc-governance.md) to the real repos with `scripts/conformance.py` (run 2026-11-29), plus the encryption findings from [ARB-2026-003](../governance/reviews/ARB-2026-003-encryption-conformance.md) (2026-12-02), which are listed after the table. Each has an owner decision instead of a silent pass. Together they are the 6 required-gate violations in the conformance table.
 
 | System | Deviation | Gate or standard | Decision |
 |---|---|---|---|
@@ -50,3 +52,10 @@ Found by applying the catalog and the [SDLC gates](../governance/sdlc-governance
 | mcp-guardrail-gateway | Version ranges in `pyproject.toml` | G7 (STD-23) | Accept: demo project; add a lock file if it is ever deployed |
 
 Not counted as violations, but recorded: vuln-triage-lab has no CI at all (not required for a local tool, and the first thing to add if it is shared), and mcp-guardrail-gateway runs `semgrep/semgrep:latest` in CI (STD-22).
+
+Encryption deviations from ARB-2026-003 (not part of the 6 SDLC violations above):
+
+| System | Deviation | Standard | Decision |
+|---|---|---|---|
+| aws-platform-baseline | Root volume uses the AWS-managed EBS key, not a customer-managed key | STD-24 (ENC-4), STD-25 | Condition 1: set `kms_key_id` before deploy |
+| aws-platform-baseline | No FIPS endpoints or FIPS requirement recorded | STD-24 (ENC-3) | Exception, expires 2027-03-31 |

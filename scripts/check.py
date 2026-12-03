@@ -1,5 +1,5 @@
 """Validate the kit: Mermaid diagrams render, ADRs and ARB reviews have their required
-sections, the standards catalog names only the three real systems (and real files in them),
+sections, the standards catalog names only the four real systems (and real files in them),
 and every relative link resolves.
 
     python3 scripts/check.py                 # full check, renders every Mermaid block
@@ -7,7 +7,7 @@ and every relative link resolves.
 
 Mermaid blocks are rendered one by one with the official CLI (`npx -y
 @mermaid-js/mermaid-cli`), which parses each diagram in a headless browser and exits
-nonzero on a syntax error. Set REPOS_ROOT to the folder holding the three system repos
+nonzero on a syntax error. Set REPOS_ROOT to the folder holding the four system repos
 (default: this repo's parent) so evidence paths are checked against real files.
 """
 
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPOS_ROOT = Path(os.environ.get("REPOS_ROOT", ROOT.parent))
-SYSTEMS = {"vuln-triage-lab", "licensing-workflow-api", "mcp-guardrail-gateway"}
+SYSTEMS = {"vuln-triage-lab", "licensing-workflow-api", "mcp-guardrail-gateway", "aws-platform-baseline"}
 MMDC = ["npx", "-y", "@mermaid-js/mermaid-cli@11.4.2"]
 ADR_SECTIONS = ["Status", "Context", "Decision", "Alternatives considered", "Consequences", "Source"]
 REVIEW_SECTIONS = ["Request", "Checklist results", "Consulted", "Communication"]
