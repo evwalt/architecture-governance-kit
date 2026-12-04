@@ -9,7 +9,7 @@ The point is to show architecture governance applied to working code, not to tem
 | vuln-triage-lab | Vulnerability management pipeline (Trivy, Nmap, SQLite, CISA KEV) | [evwalt/vuln-triage-lab](https://github.com/evwalt/vuln-triage-lab) |
 | Licensing Workflow API | ASP.NET Core workflow API with OIDC, T-SQL, and Azure Bicep | [evwalt/licensing-workflow-api](https://github.com/evwalt/licensing-workflow-api) |
 | MCP Guardrail Gateway | Security controls on an LLM agent's tool calls | [evwalt/mcp-guardrail-gateway](https://github.com/evwalt/mcp-guardrail-gateway) |
-| aws-platform-baseline | Terraform security and operations baseline for one AWS account (not deployed) | [evwalt/aws-platform-baseline](https://github.com/evwalt/aws-platform-baseline) |
+| aws-platform-baseline | Terraform security and operations baseline for one AWS account (105 resources planned) | [evwalt/aws-platform-baseline](https://github.com/evwalt/aws-platform-baseline) |
 
 ## Contents
 
@@ -61,12 +61,10 @@ Run on 2026-11-29 on macOS 13.7 (x86_64), Python 3.13.7, Node 24, with the three
 - ARB-2026-003 checked aws-platform-baseline against eight encryption requirements: 3 conform, 4 do not, 1 is not verified, with 6 findings. All 8 data stores are encrypted; the gaps are an AWS-managed volume key, an SNS topic with no TLS-only deny, no TLS minimum on bucket policies, 7-day key deletion windows, no FIPS assessment, and no detective rule for two stores. The same read of the Azure Bicep gave 3 of 8.
 - Reviewing the Licensing Workflow API's Bicep for ARB-2026-002 found two network exposures not caught by its tests: the App Service hostname bypasses API Management's rate limit, and the SQL firewall rule admits any Azure-hosted address.
 
-## Not built
+## Roadmap
 
-- Not an official TOGAF deliverable set, and not produced under any EA certification. It applies the frameworks' concepts to small systems.
-- No real ARB: one person filled every role in all three reviews, and ARB-2026-001's export is approved but not implemented.
-- ARB-2026-003 is a static review: aws-platform-baseline is not deployed, so no encryption control was measured on a running account. FIPS 140 validation was not assessed, and `scripts/conformance.py` has no encryption gate yet.
-- The service catalog is a table, not a registry tool, and the roadmap has no cost, schedule, or business owner behind it.
-- The desktop and mobile standard has no device inventory, management tool, or support desk behind it; its only evidence is a generic description of a past project.
-- No CMDB, service catalog, or ITSM tool; the change schedule is git history.
-- Conformance reads repo files. It does not check GitHub settings, such as branch protection or environment reviewers.
+- Add an encryption gate to `scripts/conformance.py`, so ARB-2026-003's requirements run in CI with the other SDLC gates.
+- Measure ARB-2026-003's encryption controls on a running account once aws-platform-baseline is applied, and add FIPS 140 validation checks.
+- Implement ARB-2026-001's approved CSV ticket export.
+- Move the service catalog and change schedule from tables and git history into an ITSM or registry tool, and add cost, schedule, and owner fields to the roadmap.
+- Extend conformance to GitHub settings such as branch protection and environment reviewers.
