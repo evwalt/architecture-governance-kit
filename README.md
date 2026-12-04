@@ -17,7 +17,7 @@ The reference architecture describes how business requirements map to infrastruc
 | MCP Guardrail Gateway | Security controls on an LLM agent's tool calls | [evwalt/mcp-guardrail-gateway](https://github.com/evwalt/mcp-guardrail-gateway) |
 | aws-platform-baseline | Terraform security and operations baseline for one AWS account (105 resources planned) | [evwalt/aws-platform-baseline](https://github.com/evwalt/aws-platform-baseline) |
 
-## Design decisions
+## Design Decisions
 
 - **Architecture derived from implementation.** The ERDs come from `vtl/store.py`, the EF Core model, and the gateway's seed schema. The process flows come from the transition table, the prioritizer, and the CI workflows.
 - **Source citations.** Diagrams, standards, and reviews cite their source files. Each catalog entry cites files from the system repositories, and a script checks that those files exist. The catalog includes standards used by at least one system.
@@ -26,7 +26,7 @@ The reference architecture describes how business requirements map to infrastruc
 - **Review decisions tied to findings.** The first proposal changes no trust boundaries and was approved as proposed. The second widens network exposure for Confidential data and was approved with five conditions. The encryption review found that every store was encrypted and that 4 of 8 requirements were unmet. It resulted in three conditions and a dated exception.
 - **Mermaid diagrams in version control.** Every diagram is stored as text alongside the documentation, can be reviewed in pull requests, and renders on GitHub.
 
-## Getting started
+## Getting Started
 
 ### Prerequisites
 
@@ -34,7 +34,7 @@ The reference architecture describes how business requirements map to infrastruc
 - Node.js with `npx` for rendering diagrams. The official Mermaid CLI (`npx -y @mermaid-js/mermaid-cli@11.4.2`) downloads a headless browser on the first run.
 - Local system repository checkouts for evidence and conformance checks. Place them next to this repository or set `REPOS_ROOT` to their parent directory.
 
-### Run the checks
+### Run the Checks
 
 ```sh
 python3 scripts/check.py                     # renders every Mermaid block, checks ADRs, reviews, catalog, links
@@ -44,7 +44,7 @@ REPOS_ROOT=~/dev python3 scripts/conformance.py   # SDLC gate conformance of the
 
 `check.py` renders each diagram with the Mermaid CLI and fails on syntax errors. When the system repositories are available locally, it also verifies that every evidence file in the standards catalog exists.
 
-### Propose a change
+### Propose a Change
 
 Copy the [technology request form](standards/technology-request-form.md) into `governance/reviews/` and review it against the ARB checklist.
 
@@ -65,7 +65,7 @@ The verification run on 2026-11-29 used macOS 13.7 (x86_64), Python 3.13.7, and 
 - Move the service catalog and change schedule from tables and Git history into an ITSM or registry tool, and add cost, schedule, and owner fields to the roadmap.
 - Extend conformance checks to GitHub settings such as branch protection and environment reviewers.
 
-## Repository structure
+## Repository Structure
 
 | Path | Contents |
 |---|---|
