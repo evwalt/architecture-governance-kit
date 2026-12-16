@@ -53,15 +53,16 @@ ALIASES = {
     "the unlicense (unlicense)": "Unlicense",
 }
 
-# Unknown licenses that were looked at by hand, with the decision. Keyed by (system, package).
-REVIEWED: dict[tuple[str, str], str] = {
-    ("licensing-workflow-api", "Microsoft.Data.SqlClient.SNI.runtime"):
+# Unknown licenses that were looked at by hand, with the decision. Keyed by (system, package, version), so
+# a new version, whose terms may differ, needs its own review.
+REVIEWED: dict[tuple[str, str, str], str] = {
+    ("licensing-workflow-api", "Microsoft.Data.SqlClient.SNI.runtime", "6.0.3"):
         "Microsoft Software License Terms (proprietary, Distributable Code); Windows-only native SNI pulled in "
         "by Microsoft.Data.SqlClient; allowed for internal deployment, publish for linux-x64 to drop it",
-    ("licensing-workflow-api", "Microsoft.Identity.Client.NativeInterop"):
+    ("licensing-workflow-api", "Microsoft.Identity.Client.NativeInterop", "0.20.6"):
         "Microsoft Software License Terms (proprietary, no distribution right); MSAL broker interop pulled in "
         "by Microsoft.Data.SqlClient for interactive sign-in, which the API does not use; internal deployment only",
-    ("licensing-workflow-api", "xunit.abstractions"):
+    ("licensing-workflow-api", "xunit.abstractions", "2.0.3"):
         "licenseUrl points to the xunit repo license (Apache-2.0, same as xunit 2.9.3's nuspec); test only",
 }
 
@@ -122,21 +123,61 @@ def spdx(text: str) -> str:
 
 
 def classify(expr: str) -> str:
-    """Class of an SPDX expression: OR takes the most permissive option, AND the most restrictive."""
-    if not expr:
+    """Class of an SPDX expression. AND binds tighter than OR, as in the SPDX spec, and parentheses group.
+    OR takes the most permissive option, AND the most restrictive, and "X WITH exception" is classed as X."""
+    tokens = re.findall(r"\(|\)|[^\s()]+", expr)
+    if not tokens:
         return "unknown"
-    if " OR " in expr:
-        return min((classify(p) for p in re.split(r"\s+OR\s+", expr.strip("()"))), key=RANK.get)
-    if " AND " in expr:
-        return max((classify(p) for p in re.split(r"\s+AND\s+", expr.strip("()"))), key=RANK.get)
-    e = expr.strip("() ")
-    if e in PERMISSIVE:
-        return "permissive"
-    if e in WEAK:
-        return "weak copyleft"
-    if e in STRONG:
-        return "strong copyleft"
-    return "unknown"
+    pos = 0
+
+    def peek() -> str | None:
+        return tokens[pos] if pos < len(tokens) else None
+
+    def take() -> str:
+        nonlocal pos
+        pos += 1
+        return tokens[pos - 1]
+
+    def parse_or() -> str:
+        options = [parse_and()]
+        while peek() == "OR":
+            take()
+            options.append(parse_and())
+        return min(options, key=RANK.get)
+
+    def parse_and() -> str:
+        terms = [parse_term()]
+        while peek() == "AND":
+            take()
+            terms.append(parse_term())
+        return max(terms, key=RANK.get)
+
+    def parse_term() -> str:
+        tok = take() if peek() is not None else ")"
+        if tok == "(":
+            inner = parse_or()
+            if peek() != ")":
+                raise ValueError("unbalanced parentheses")
+            take()
+            return inner
+        if tok in (")", "AND", "OR", "WITH"):
+            raise ValueError(f"unexpected {tok!r}")
+        if peek() == "WITH":
+            take(), take()
+        lic = tok.removesuffix("+")
+        if lic in PERMISSIVE:
+            return "permissive"
+        if lic in WEAK:
+            return "weak copyleft"
+        if lic in STRONG:
+            return "strong copyleft"
+        return "unknown"
+
+    try:
+        result = parse_or()
+    except (ValueError, IndexError):
+        return "unknown"
+    return result if pos == len(tokens) else "unknown"
 
 
 def python_license(p: dict) -> tuple[str, str]:
@@ -165,7 +206,16 @@ def python_roots(repo: Path) -> list[tuple[str, str]]:
         roots += [(r, "dev") for r in proj.get("optional-dependencies", {}).get("dev", [])]
         return roots
     lines = [l.split("#")[0].strip() for l in (repo / "requirements.txt").read_text().splitlines()]
-    return [(l, "runtime") for l in lines if l]
+    return [(l, requirement_scope(l)) for l in lines if l]
+
+
+# A requirements.txt has no dev section, so test tools are recognized by name.
+DEV_TOOLS = re.compile(r"^(pytest(-[\w-]+)?|hypothesis|coverage|ruff|mypy|black|flake8)$", re.I)
+
+
+def requirement_scope(line: str) -> str:
+    name = re.match(r"[A-Za-z0-9._-]+", line).group(0)
+    return "dev" if DEV_TOOLS.match(name) else "runtime"
 
 
 def python_inventory(system: str) -> list[dict]:
@@ -217,13 +267,13 @@ def dotnet_inventory(system: str) -> list[dict]:
     sln = next(iter(sorted(repo.glob("*.sln*"))))
     r = subprocess.run(["dotnet", "list", str(sln), "package", "--include-transitive", "--format", "json"],
                        capture_output=True, text=True, check=True)
-    found: dict[str, dict] = {}
+    found: dict[tuple[str, str], dict] = {}
     for proj in json.loads(r.stdout)["projects"]:
         scope = "dev" if "/tests/" in proj["path"] else "runtime"
         for fw in proj.get("frameworks", []):
             for direct, key in ((True, "topLevelPackages"), (False, "transitivePackages")):
                 for p in fw.get(key, []):
-                    k = p["id"].lower()
+                    k = (p["id"].lower(), p["resolvedVersion"])
                     row = found.get(k)
                     if row and (row["scope"] == "runtime" or scope == "dev"):
                         row["direct"] = row["direct"] or (direct and row["scope"] == scope)
@@ -245,7 +295,7 @@ def main() -> None:
     failures = []
     for row in rows:
         row["class"] = classify(row["license"])
-        key = (row["system"], row["package"])
+        key = (row["system"], row["package"], row["version"])
         row["review"] = REVIEWED.get(key, "")
         if row["class"] == "strong copyleft" and row["scope"] == "runtime":
             failures.append(f"{row['system']}: {row['package']} {row['version']} is {row['license']} (runtime)")

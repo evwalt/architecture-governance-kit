@@ -42,6 +42,7 @@ python3 scripts/check.py                     # renders every Mermaid block, chec
 python3 scripts/check.py --skip-mermaid      # structure checks only, no Node needed
 REPOS_ROOT=~/dev python3 scripts/conformance.py   # SDLC gate conformance of the three application repos
 REPOS_ROOT=~/dev python3 scripts/licenses.py      # license inventory against STD-26; --write updates the CSV
+python3 -m unittest discover tests              # license classifier and scope rules
 dotnet test probes/lwa-case-management           # value stream findings against the Licensing Workflow API
 ```
 
